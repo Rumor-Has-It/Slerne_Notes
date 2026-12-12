@@ -40,16 +40,22 @@ local btnLoot = CreateFrame("Button", nil, tabBar, "UIPanelButtonTemplate")
 btnLoot:SetSize(108, 54); btnLoot:SetPoint("TOPRIGHT", btnRegistries, "BOTTOMRIGHT", 0, -10)
 btnLoot:SetText("Loot")
 
+local btnReminders = CreateFrame("Button", nil, tabBar, "UIPanelButtonTemplate")
+btnReminders:SetSize(108, 54); btnReminders:SetPoint("TOPRIGHT", btnLoot, "BOTTOMRIGHT", 0, -10)
+btnReminders:SetText("Reminders")
+btnReminders:GetFontString():SetFontObject("GameFontNormalSmall")
+
 local btnSettings = CreateFrame("Button", nil, tabBar, "UIPanelButtonTemplate")
-btnSettings:SetSize(108, 54); btnSettings:SetPoint("TOPRIGHT", btnLoot, "BOTTOMRIGHT", 0, -10)
+btnSettings:SetSize(108, 54); btnSettings:SetPoint("TOPRIGHT", btnReminders, "BOTTOMRIGHT", 0, -10)
 btnSettings:SetText("Settings")
 
 SlerneNotes.Skin.FolderTab(btnNotes)
 SlerneNotes.Skin.FolderTab(btnRoster)
 SlerneNotes.Skin.FolderTab(btnRegistries)
 SlerneNotes.Skin.FolderTab(btnLoot)
+SlerneNotes.Skin.FolderTab(btnReminders)
 SlerneNotes.Skin.FolderTab(btnSettings)
-SlerneNotes.tabs = { btnNotes, btnRoster, btnRegistries, btnLoot, btnSettings }
+SlerneNotes.tabs = { btnNotes, btnRoster, btnRegistries, btnLoot, btnReminders, btnSettings }
 local function SetActiveTab(active)
     for _, t in ipairs(SlerneNotes.tabs) do
         SlerneNotes.Skin.SetFolderTabActive(t, t == active)
@@ -82,6 +88,12 @@ SlerneNotes.lootTab:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", -CONTENT_INSET, C
 SlerneNotes.lootTab:SetFrameLevel(CONTENT_LEVEL)
 SlerneNotes.lootTab:Hide()
 
+SlerneNotes.remindersTab = CreateFrame("Frame", nil, frame)
+SlerneNotes.remindersTab:SetPoint("TOPLEFT", bg, "TOPLEFT", CONTENT_INSET, -CONTENT_INSET)
+SlerneNotes.remindersTab:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", -CONTENT_INSET, CONTENT_INSET)
+SlerneNotes.remindersTab:SetFrameLevel(CONTENT_LEVEL)
+SlerneNotes.remindersTab:Hide()
+
 SlerneNotes.settingsTab = CreateFrame("Frame", nil, frame)
 SlerneNotes.settingsTab:SetPoint("TOPLEFT", bg, "TOPLEFT", CONTENT_INSET, -CONTENT_INSET)
 SlerneNotes.settingsTab:SetPoint("BOTTOMRIGHT", bg, "BOTTOMRIGHT", -CONTENT_INSET, CONTENT_INSET)
@@ -99,6 +111,7 @@ local function ShowOnly(tab)
     SlerneNotes.rosterTab:SetShown(tab == "roster")
     SlerneNotes.registriesTab:SetShown(tab == "registries")
     SlerneNotes.lootTab:SetShown(tab == "loot")
+    SlerneNotes.remindersTab:SetShown(tab == "reminders")
     SlerneNotes.settingsTab:SetShown(tab == "settings")
 end
 btnNotes:SetScript("OnClick", function()
@@ -120,6 +133,10 @@ btnLoot:SetScript("OnClick", function()
     SetActiveTab(btnLoot)
     if SlerneNotes.RefreshLootUI then SlerneNotes.RefreshLootUI() end
 end)
+btnReminders:SetScript("OnClick", function()
+    ShowOnly("reminders")
+    SetActiveTab(btnReminders)
+end)
 btnSettings:SetScript("OnClick", function()
     ShowOnly("settings")
     SetActiveTab(btnSettings)
@@ -133,6 +150,7 @@ local tabOrder = {
     { btn = btnRoster,     key = "roster" },
     { btn = btnRegistries, key = "registries" },
     { btn = btnLoot,       key = "loot" },
+    { btn = btnReminders,  key = "reminders" },
     { btn = btnSettings,   key = "settings" },
 }
 

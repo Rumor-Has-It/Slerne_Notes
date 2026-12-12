@@ -122,6 +122,7 @@ local function Build()
         { key = "roster",     label = "Roster" },
         { key = "registries", label = "Registries" },
         { key = "loot",       label = "Loot" },
+        { key = "reminders",  label = "Reminders" },
     }
     local py = -46
     for _, def in ipairs(plugDefs) do

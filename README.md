@@ -27,16 +27,17 @@ Open the window with `/sn` or the minimap button.
 - Draw lines, shapes, raid markers, and class or role icons on the canvas.
 - Press Send to Group to broadcast the full canvas, including every page, to your party, raid, or instance group.
 - Press **S** on a List module to sort your raid subgroups to match it.
+- Open the **Reminders** tab to send a TimelineReminders export string to your group. Raiders running Slerne Notes Viewer and TimelineReminders are asked to load it into their Default profile for that fight.
 - Archive canvases you are done with. They move into an Archive folder in the canvas dropdown instead of cluttering the list.
 
 ## Built-in art
 
 Arena maps ship for Midnight Season 1 and Season 2, with encounter icon packs
-for the Season 2 bosses. Animated Flipbook clips ship for thirteen Season 2
+for the Season 2 bosses. Animated Flipbook clips ship for fourteen Season 2
 mechanics: Nek'zali Downstairs, Sentinels Intermission, Sentinels Debuffs,
 Sentinels Group Soak, Vashnik Froth, Vashnik Totems, Twin Fangs Soak, Coiled
-Altar P1, Coiled Altar P2, Coiled Altar P3, Coiled Altar Ghosts, Ula'tek
-Tethers, and Ula'tek Soaks.
+Altar P1, Coiled Altar P2, Coiled Altar P3, Coiled Altar Ghosts, Ula'tek P1,
+Ula'tek Tethers, and Ula'tek Soaks.
 
 ## Custom art
 

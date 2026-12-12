@@ -307,22 +307,29 @@ local function drainSendQueue()
     while sendQueue[1] and attempts < BATCH do
         attempts = attempts + 1
         local item = sendQueue[1]
-        local res = C_ChatInfo.SendAddonMessage("SlerneNotes", item.msg, item.chatType, item.target)
+        local res = C_ChatInfo.SendAddonMessage(item.prefix, item.msg, item.chatType, item.target)
         if THROTTLE and res == THROTTLE then
             break
         else
             table.remove(sendQueue, 1)
+            if item.doneMsg then print(item.doneMsg) end
         end
     end
-    if not sendQueue[1] then
-        if sendTicker then sendTicker:Cancel(); sendTicker = nil end
-        print("Slerne Notes: Canvas broadcasted successfully.")
+    if not sendQueue[1] and sendTicker then
+        sendTicker:Cancel(); sendTicker = nil
     end
 end
 
-function SlerneNotes._QueueBroadcast(list, chatType, target)
-    for _, msg in ipairs(list) do
-        sendQueue[#sendQueue + 1] = { msg = msg, chatType = chatType, target = target }
+-- Queues a list of chunks on one prefix. doneMsg prints once its last chunk is sent;
+-- canvases keep their old prefix and message when the caller gives neither.
+function SlerneNotes._QueueBroadcast(list, chatType, target, prefix, doneMsg)
+    prefix = prefix or "SlerneNotes"
+    if doneMsg == nil then doneMsg = "Slerne Notes: Canvas broadcasted successfully." end
+    for i, msg in ipairs(list) do
+        sendQueue[#sendQueue + 1] = {
+            msg = msg, chatType = chatType, target = target, prefix = prefix,
+            doneMsg = (i == #list) and doneMsg or nil,
+        }
     end
     if not sendTicker then
         drainSendQueue()
@@ -346,29 +353,35 @@ function SlerneNotes.BroadcastCanvas()
     Data_SetActivePage(savedPage)
     local fullStr = table.concat(parts, "|")
 
-    local chatType, target
-    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
-        chatType = "INSTANCE_CHAT"
-    elseif IsInRaid() then
-        chatType = "RAID"
-    elseif IsInGroup() then
-        chatType = "PARTY"
-    else
-        chatType = "WHISPER"
-        target = UnitName("player")
+    local chatType, target = SlerneNotes.GetBroadcastChannel()
+    local list = SlerneNotes.ChunkMessage(fullStr)
+    SlerneNotes._QueueBroadcast(list, chatType, target)
+    if #list > 8 then
+        print(string.format("Slerne Notes: broadcasting canvas (%d parts)...", #list))
     end
+end
 
+-- The group channel to broadcast on; outside a group, a whisper to yourself.
+function SlerneNotes.GetBroadcastChannel()
+    if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
+        return "INSTANCE_CHAT"
+    elseif IsInRaid() then
+        return "RAID"
+    elseif IsInGroup() then
+        return "PARTY"
+    end
+    return "WHISPER", UnitName("player")
+end
+
+-- Splits a message into "msgID:part:total:text" chunks that fit one addon message.
+function SlerneNotes.ChunkMessage(fullStr)
     local maxLen = 240
-    local totalChunks = math.ceil(#fullStr / maxLen)
+    local totalChunks = math.max(1, math.ceil(#fullStr / maxLen))
     local msgID = math.random(1000, 9999)
-
     local list = {}
     for i = 1, totalChunks do
         local chunk = string.sub(fullStr, (i-1)*maxLen + 1, i*maxLen)
         list[i] = string.format("%d:%d:%d:%s", msgID, i, totalChunks, chunk)
     end
-    SlerneNotes._QueueBroadcast(list, chatType, target)
-    if totalChunks > 8 then
-        print(string.format("Slerne Notes: broadcasting canvas (%d parts)...", totalChunks))
-    end
+    return list
 end
